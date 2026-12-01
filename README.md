@@ -110,6 +110,9 @@ NEXT_PUBLIC_BASE_PATH=/apps/ai yarn export
 **MCP / 实时语音 / WebDAV 同步不可用**
 这些依赖 Node.js 服务端，静态版已内置空实现，不影响普通对话。
 
+**控制台还有 `fonts.googleapis.com` 加载失败**
+构建里引用了 Google Fonts 的 Noto Sans，国内网络大概率失败。只是字体回退到系统字体（PingFang / 微软雅黑），不影响功能。
+
 **字体/图标加载慢**
 引用了 Google Fonts，国内可能失败，会回退系统字体，不影响使用。
 
@@ -120,3 +123,7 @@ NEXT_PUBLIC_BASE_PATH=/apps/ai yarn export
 3. 新增 `app/config/paths.ts` → `withBasePath()`，把 `masks.json`、`audio-processor.js`、`serviceWorkerRegister.js`、`site.webmanifest`、默认头像等原本写死的根路径改为带部署前缀。
 4. `public/serviceWorkerRegister.js` → 按脚本自身 URL 解析 SW 地址；`site.webmanifest` 改为相对路径。这样 SW 作用域自动落在 `/nextchat/`。
 5. 导出后删除 `index.html`/`404.html` 中被 Next 误生成为 `<script>` 的 CSS 引用。
+6. 显式声明 favicon / apple-touch-icon 并加部署前缀（原先浏览器会去站点根请求 `/favicon.ico`，子目录部署必然 404）。
+7. 插件市场三个 schema 本地化：上游指向的 `ghp.ci` 代理已失效（DNS 不解析），改为随包内置 `plugins/*/openapi.json`，不再依赖任何外部 CDN；同时保留 jsDelivr→GitHub raw 的镜像回退逻辑。
+8. 关闭上游内置的 Google Analytics（`DEFAULT_GA_ID`），否则访客数据会报到项目作者的统计账号。需要统计时构建时设 `GA_ID` 环境变量。
+9. 生产构建静音 `skip setItem` / `localStorage is not available` 这类无害但刷屏的告警，便于排查真实错误。
